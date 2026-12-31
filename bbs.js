@@ -319,7 +319,7 @@ ${box('Keys on this BBS', `<dl class="keys"><dt>M F H I G</dt><dd>Main menu, fil
 function infoPage() {
   const f = BY.get('fatalx') || FONTS[0], v = Math.min(1, f.versions.length - 1);
   main.innerHTML = `<h1 class="logo" aria-label="NoNameNo"><span class="art" aria-hidden="true"></span></h1><div class="stack"><div class="cols even">
-${box('Author', `<dl class="about"><dt>Name</dt><dd>Antoine Santo</dd><dt>Alias</dt><dd>NoNameNo</dd><dt>GitHub</dt><dd><a href="https://github.com/N0NameN0">github.com/N0NameN0</a></dd></dl>
+${box('Author', `<dl class="about"><dt>Name</dt><dd>Antoine Santo</dd><dt>Alias</dt><dd>NoNameNo</dd><dt>GitHub</dt><dd><a href="https://github.com/N0NameN0">github.com/N0NameN0</a></dd><dt>Source</dt><dd><a href="https://github.com/N0NameN0/tdf2woff">github.com/N0NameN0/tdf2woff</a></dd></dl>
 <p class="prose" style="margin-top:1rem">Also by NoNameNo: <a href="https://malm.santo.fr">MOTD ANSI Logo Maker</a>, which turns the same fonts into ANSI logos for the login screen of a server.</p>`)}
 ${box('On this board', `<dl class="about"><dt>Fonts</dt><dd>${number(FONTS.length)}</dd><dt>Color versions</dt><dd>${number(TOTAL)}</dd><dt>All fonts together</dt><dd>${(FONTS.reduce((n, f) => n + f.size, 0) / 1e6).toFixed(1)} MB</dd><dt>Shortest</dt><dd id="low"></dd><dt>Tallest</dt><dd id="high"></dd><dt>Most versions</dt><dd id="most"></dd></dl>`)}</div>
 <div class="cols even">${box('What is this?', `<p class="prose">TheDraw was the DOS program people used to draw the colored text screens of bulletin boards. It came with big letters you could type with, and artists drew many more, saved as .TDF files.</p>
