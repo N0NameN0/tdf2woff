@@ -290,7 +290,10 @@ ${box('Characters', `<div class="chars">${[...f.chars].map(c => `<button type="b
 
 // ---------------------------------------------------------------- how to, info, goodbye
 function helpPage() {
-  const f = BY.get('1911'), code = f.versions.map(y => y.code), red = f.versions.findIndex(y => y.main === 4);
+  const f = BY.get('1911'), code = f.versions.map(y => y.code), [green, red] = [2, 4].map(c => f.versions.findIndex(y => y.main === c));
+  const chip = n => `<i class="chip${n > 15 ? ' none' : ''}" style="background:${TDF_VGA[n] || 'none'}"></i>`;
+  // What the CSS of a version says: only the entries that are not already right in the file.
+  const css = v => f.slots.map((e, i) => code[v][i] === code[0][i] ? '' : `${e} ${TDF_VGA[parseInt(code[v][i], 36)]}`).filter(Boolean).join(', ');
   main.innerHTML = `<h1 class="skip">How to use the fonts</h1><div class="stack">
 ${box('1. Use a font', `<div class="split"><div><p class="prose">Download a font, put it next to your page, and give your text the height of the font: 16 pixels for each row. ${esc(f.name)} has ${f.rows} rows, so its real size is ${f.rows * 16} pixels. Half or double that size stays sharp too.</p>
 <div class="demo"><span class="art" style="font-size:${f.rows / 2}rem">HELLO</span></div></div>
@@ -302,18 +305,64 @@ ${box('1. Use a font', `<div class="split"><div><p class="prose">Download a font
   font: ${f.rows * 16}px/1 "1911";
   white-space: pre;
 }</pre></div>`)}
-${box('2. Change its colors', `<p class="prose">All the color versions of a font share one file. <a href="tdf.js" download>tdf.js</a> switches between them, or puts in the colors you want. The page of each font writes this code for you.</p>
-<div class="demo">${f.versions.map((_, i) => `<span class="art" data-v="${i}" style="font-size:${f.rows / 2}rem">MOTD</span>`).join('')}</div>
-<pre tabindex="0">const font = { family: '1911', slots: [${f.slots.join(', ')}], code: '${code[red]}' };
+${box('2. Change its colors', `<div class="split"><div><p class="prose">A font file holds one set of colors, the ones of its first version. Your page replaces them with the colors of another version, or with your own.</p>
+<p class="prose">There are two ways to do it, CSS or JavaScript. The page of each font writes both codes for you.</p>
+<p class="prose">Block and Outline fonts are simpler. They have no colors of their own, so <code>color</code> is enough.</p></div>
+<div><p class="prose">Each color of a font has its place in the file, its entry. ${esc(f.name)} has ${f.slots.length} entries, and each version puts its own colors in them:</p>
+<table class="map"><tr><th scope="row">Entry</th>${f.slots.map(e => `<th scope="col">${e}</th>`).join('')}</tr>
+${[['Blue', 0], ['Green', green], ['Red', red]].map(([n, i]) => `<tr><th scope="row">${n}</th>${[...code[i]].map(c => `<td>${chip(parseInt(c, 36))}${c}</td>`).join('')}</tr>`).join('\n')}</table>
+<p class="prose">Read a row and you have the code of the version: ${code[red]} is the red one. 0 to 9 and a to f are the VGA colors, and g is the black background, which is transparent.</p></div></div>
+<div class="demo">${f.versions.map((_, i) => `<span class="art" data-v="${i}" style="font-size:${f.rows / 2}rem">MOTD</span>`).join('')}</div>`)}
+<div class="cols even">${box('With CSS', `<p class="prose">Best when the colors stay the same. There is no script to load.</p>
+<div class="demo"><span class="art" data-v="${red}" style="font-size:${f.rows / 2}rem">CSS</span></div>
+<pre tabindex="0">@font-palette-values --red {
+  font-family: "1911";
+  override-colors: ${css(red)};
+}
+.title {
+  font-palette: --red;
+}</pre>
+<p class="prose">Here the numbers are the entries of the font. Entry 1, the border, becomes red, and entry 9, the bottom of the letters, light red. The entries you leave out keep their color.</p>
+<p class="prose">The name is yours, but it starts with two dashes. The font-family is the one of your @font-face.</p>
+<p class="prose">Make one set for each version you need, and switch like any other style:</p>
+<pre tabindex="0">@font-palette-values --green {
+  font-family: "1911";
+  override-colors: ${css(green)};
+}
+.title:hover {
+  font-palette: --green;
+}</pre>
+<p class="prose">To fill the black background, for a light page, add 16 #000000 to the list.</p>`)}
+${box('With JavaScript', `<p class="prose">Best when the colors change while the page is open: a color picker, a random version, an animation. <a href="tdf.js" download>tdf.js</a> writes the CSS for you.</p>
+<div class="demo" id="paints">${[0, 1, 2].map(() => `<span class="art" style="font-size:${f.rows / 2}rem">JS</span>`).join('')}</div>
+<pre tabindex="0">&lt;script src="tdf.js">&lt;/script>
+&lt;script>
+const font = {
+  family: '1911',
+  slots: [${f.slots.join(', ')}],
+  code: '${code[red]}'
+};
 const title = document.querySelector('.title');
 
-tdfPaint(title, font);                  // the red version
-tdfPaint(title, font, {4: '#ff8800'});  // its red (4) becomes orange
-tdfPaint(title, font, {hue: 120});      // every color turned by 120 degrees</pre>
-<p class="prose" style="margin-top:1rem">Colors go by their VGA number, 0 to 15, the same in every font. No JavaScript on your page? The CSS code on the font page does it too.</p>`)}
+tdfPaint(title, font);
+&lt;/script></pre>
+<p class="prose">The slots are the entries of the font, and the code gives the color of each one. For another version, change the code: ${code[green]} is the green one.</p>
+<p class="prose">You can also change some colors. Here the numbers are VGA colors, the same in every font:</p>
+<pre tabindex="0">// the red (4) becomes orange
+tdfPaint(title, font, {4: '#ff8800'});
+
+// every color turned by 120 degrees
+tdfPaint(title, font, {hue: 120});
+
+// black background filled, for a light page
+tdfPaint(title, font, {black: '#000000'});</pre>
+<p class="prose">Each call starts again from the version. To change several things, put them in the same call.</p>
+<p class="prose">The 16 VGA colors, with their letter in a code:</p>
+<ol class="vga">${TDF_VGA.map((_, n) => `<li>${chip(n)}${n}${n > 9 ? ' ' + n.toString(16) : ''}</li>`).join('')}</ol>`)}</div>
 <div class="cols even">${box('Good to know', `<ul class="stack" style="gap:1rem"><li><strong>Three types.</strong> Color fonts bring their colors. Block and Outline fonts take the color of your text.</li><li><strong>Missing letters.</strong> Many fonts only have capitals. Small letters then show the capitals.</li><li><strong>Black.</strong> The black parts are transparent. "Solid black" on the font page fills them, for a light page.</li><li><strong>Browsers.</strong> The colors need Chrome or Edge 101, Safari 15.4, Firefox 107, or newer.</li></ul>`)}
 ${box('Keys on this BBS', `<dl class="keys"><dt>M F H I G</dt><dd>Main menu, files, how to, info, goodbye</dd><dt>R</dt><dd>Random font</dd><dt>N P</dt><dd>Next and previous page or font</dd><dt>V</dt><dd>Next color version of a font</dd><dt>D</dt><dd>Download the font</dd><dt>/</dt><dd>Search the font files</dd><dt>Arrows</dt><dd>Move in the menu and the font files</dd><dt>Enter</dt><dd>Open</dd><dt>Esc</dt><dd>Back to the font files</dd></dl>`)}</div></div>`;
   face(f); for (const a of $$('.art', main)) wear(a, f, +a.dataset.v || 0);
+  $$('#paints .art').forEach((a, i) => tdfPaint(a, { family: f.id, slots: f.slots, code: code[red] }, [{}, { 4: '#ff8800' }, { hue: 120 }][i]));
   hand = {}; return 'How to use the fonts';
 }
 function infoPage() {

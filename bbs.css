@@ -130,12 +130,22 @@ pre+.btn{margin-top:.5rem}
 .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,28rem),1fr));gap:1.5rem 3rem;align-items:start}
 .split>*{min-width:0}
 .split .demo:last-child{margin-bottom:0}
+.prose+pre,.demo+pre{margin:1.5rem 0}
+code{font:inherit;color:#5f5}
+.map{margin:1.5rem 0;border-collapse:collapse;font:inherit}
+.map th,.map td{padding:0 1.5rem 0 0;text-align:left;font-weight:inherit;white-space:nowrap}
+.map td{color:#fff}
+.map th[scope=col]{color:#ff5}
+.chip{display:inline-block;width:1rem;height:1rem;margin-right:.5rem;vertical-align:-.125rem;box-shadow:0 0 0 1px #555}
+.chip.none{background:repeating-conic-gradient(#555 0 25%,#000 0 50%) 0 0/8px 8px!important}
+.vga{display:grid;grid-template-columns:repeat(auto-fill,minmax(4rem,1fr));gap:.5rem;margin:1rem 0 0;padding:0;list-style:none;color:#fff}
 
 @media(max-width:47rem){
   main{padding:1.5rem 1rem 5rem}
   .menubar{padding:0}.menubar a{padding:.5rem .75rem;flex:1;text-align:center}
   .status{padding:0 1rem;gap:1rem}
   .box{padding:2rem 1.25rem 2.5rem}
+  .map th,.map td{padding-right:.5rem}.map .chip{margin-right:.25rem}
   .box>h2{left:1rem}
   .fields label{flex:1 1 100%}.fields label input[type=text],.fields label input[type=search],.fields label select{flex:1}
   .fields label:has(#type),.fields label:has(#sort){flex:1 1 40%}.fields label:has(#type) select,.fields label:has(#sort) select{min-width:0;width:0}

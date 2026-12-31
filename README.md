@@ -43,24 +43,103 @@ The real size of a font is 16 pixels for each row. 1911 has 10 rows, so that is 
 
 <img src="docs/colors.png" width="800" alt="The 1911 font in blue, green and red, then with its red turned orange, then with every color turned by 270 degrees">
 
-[`tdf.js`](tdf.js) switches between the color versions of a font, or puts in the colors you want.
+A font file holds one set of colors, the ones of its first version. Your page replaces them with the colors of another version, or with your own. There are two ways to do it, and the page of each font on the site writes both codes for you.
+
+| | CSS | JavaScript |
+| --- | --- | --- |
+| Best when | the colors stay the same | the colors change while the page is open |
+| You need | nothing more | [`tdf.js`](tdf.js) |
+| The numbers are | the entries of the font | the 16 VGA colors |
+
+Block and Outline fonts are simpler. They have no colors of their own, so `color` is enough.
+
+### Entries and versions
+
+Each color of a font has its place in the file, its entry. 1911 has 6 entries, and each version puts its own colors in them:
+
+| Entry | 1 | 3 | 7 | 9 | 15 | 16 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Blue, the first version | `1` | `3` | `7` | `9` | `f` | `g` |
+| Green | `2` | `3` | `7` | `a` | `f` | `g` |
+| Red | `4` | `3` | `7` | `c` | `f` | `g` |
+
+Read a row and you have the code of the version: `437cfg` is the red one. `0` to `9` and `a` to `f` are the VGA colors, and `g` is the black background, which is transparent.
+
+<details>
+<summary>The 16 VGA colors</summary>
+
+| Number | In a code | Color | | Number | In a code | Color |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | `0` | `#000000` | | 8 | `8` | `#555555` |
+| 1 | `1` | `#0000aa` | | 9 | `9` | `#5555ff` |
+| 2 | `2` | `#00aa00` | | 10 | `a` | `#55ff55` |
+| 3 | `3` | `#00aaaa` | | 11 | `b` | `#55ffff` |
+| 4 | `4` | `#aa0000` | | 12 | `c` | `#ff5555` |
+| 5 | `5` | `#aa00aa` | | 13 | `d` | `#ff55ff` |
+| 6 | `6` | `#aa5500` | | 14 | `e` | `#ffff55` |
+| 7 | `7` | `#aaaaaa` | | 15 | `f` | `#ffffff` |
+
+</details>
+
+`fonts.json`, inside `TDFWOFF2.ZIP`, lists the entries (`slots`) and the codes of every font.
+
+### With CSS
+
+Give new colors to the entries you want, under a name, then use this name:
+
+```css
+@font-palette-values --red {
+  font-family: "1911";
+  override-colors: 1 #aa0000, 9 #ff5555;
+}
+.title {
+  font-palette: --red;
+}
+```
+
+- Entry 1, the border, becomes red, and entry 9, the bottom of the letters, light red. The entries you leave out keep their color.
+- The name is yours, but it starts with two dashes. The `font-family` is the one of your `@font-face`.
+- To fill the black background, for a light page, add `16 #000000` to the list.
+
+Make one set for each version you need, and switch like any other style:
+
+```css
+@font-palette-values --green {
+  font-family: "1911";
+  override-colors: 1 #00aa00, 9 #55ff55;
+}
+.title:hover {
+  font-palette: --green;
+}
+```
+
+### With JavaScript
+
+`tdf.js` writes this CSS for you. Describe the font, then paint your text:
 
 ```html
 <script src="tdf.js"></script>
 <script>
-const font = { family: '1911', slots: [1, 3, 7, 9, 15, 16], code: '437cfg' };
+const font = {
+  family: '1911',                   // the font-family of your @font-face
+  slots: [1, 3, 7, 9, 15, 16],      // the entries of the font
+  code: '437cfg'                    // the color of each one: the red version
+};
 const title = document.querySelector('.title');
 
-tdfPaint(title, font);                     // the red version
-tdfPaint(title, font, { 4: '#ff8800' });   // its red (4) becomes orange
-tdfPaint(title, font, { hue: 270 });       // every color turned by 270 degrees
-tdfPaint(title, font, { black: '#000' });  // black background filled, for a light page
+tdfPaint(title, font);
 </script>
 ```
 
-- Colors go by their VGA number, 0 to 15, the same in every font.
-- The page of each font on the site writes this code for you. It also gives a CSS version that needs no JavaScript.
-- `fonts.json`, inside `TDFWOFF2.ZIP`, lists `slots` and `code` for every font and every version.
+For another version, change the code: `237afg` is the green one. You can also change some colors. Here the numbers are VGA colors, the same in every font:
+
+```js
+tdfPaint(title, font, { 4: '#ff8800' });       // the red (4) becomes orange
+tdfPaint(title, font, { hue: 270 });           // every color turned by 270 degrees
+tdfPaint(title, font, { black: '#000000' });   // black background filled, for a light page
+```
+
+Each call starts again from the version. To change several things, put them in the same call.
 
 ## Good to know
 
