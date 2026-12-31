@@ -69,6 +69,24 @@ tdfPaint(title, font, { black: '#000' });  // black background filled, for a lig
 - **Black.** The black parts are transparent unless you fill them.
 - **Browsers.** The colors need Chrome or Edge 101, Safari 15.4, Firefox 107, or newer.
 
+## Convert your own fonts
+
+The converter that made these fonts is in [`converter/`](converter). It needs Python 3 and four libraries.
+
+```bash
+pip install -r converter/requirements.txt
+python3 converter/convert.py MYFONT.TDF -o converted
+```
+
+It takes files and whole folders. Fonts that differ only by their colors become versions of a single WOFF2, and `converted/fonts.json` gives the `slots` and `code` that `tdf.js` needs.
+
+To rebuild all the fonts of the site from the original collection:
+
+```bash
+git clone https://github.com/N0NameN0/MOTD-ANSI-Logo-Maker.git ../MOTD-ANSI-Logo-Maker
+python3 converter/build_site.py ../MOTD-ANSI-Logo-Maker/fonts
+```
+
 ## Run the site
 
 <a href="https://tdf2woff.santo.fr"><img src="cover.png" width="800" alt="The main menu of the site, with TDF BBS drawn in the Banshee font"></a>
@@ -91,6 +109,7 @@ Then open <http://localhost:8000>. The whole site works from the keyboard, and t
 | `tdf.js` | The color switcher, for your own pages too |
 | `vga.woff2` | The VGA text font of the site |
 | `TDFWOFF2.ZIP` | All the fonts, `tdf.js` and `fonts.json` |
+| `converter/` | The scripts that turn `.TDF` files into WOFF2 and rebuild the site's fonts |
 
 ## Credits
 
