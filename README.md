@@ -107,7 +107,8 @@ Then open <http://localhost:8000>. The whole site works from the keyboard, and t
 | `fonts/` | The 1,130 WOFF2 files |
 | `fonts.js` | The list of fonts, versions and colors used by the site |
 | `tdf.js` | The color switcher, for your own pages too |
-| `vga.woff2` | The VGA text font of the site |
+| `vga.woff2` | The VGA text font of the site, 8 x 16 pixels |
+| `vga9.woff2` | The same with the 9 x 16 pixels of a real DOS text screen, handy for showing ANSI files. The site does not use it |
 | `TDFWOFF2.ZIP` | All the fonts, `tdf.js` and `fonts.json` |
 | `converter/` | The scripts that turn `.TDF` files into WOFF2 and rebuild the site's fonts |
 

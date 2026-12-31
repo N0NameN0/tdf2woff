@@ -359,21 +359,27 @@ def main_colors(versions):
 SYMBOLS = dict(enumerate("☺☻♥♦♣♠•◘○◙♂♀♪♫☼►◄↕‼¶§▬↨↑↓→←∟↔▲▼", 1)) | {127: "⌂"}
 
 
-def vga_font(path, base=12):
-    """The DOS character set itself, as a font of 8 x 16 pixels. The site uses it for its text."""
+def vga_font(path, width=CW, base=12):
+    """The DOS character set itself, as a font of 8 x 16 pixels. The site uses it for its text.
+
+    With a width of 9, the characters have the 9 pixels of a real DOS text screen. The VGA card adds an empty column, except
+    to characters C0 to DF (lines and blocks), whose last column it repeats. Made with base=16, the baseline is the bottom of
+    the character, so that rows join at any size: browsers move a baseline that falls between two pixels.
+    """
     empty = TTGlyphPen(None).glyph(); glyphs = {".notdef": empty}; cmap = {}; u = 64
     for c in range(1, 256):
-        pen = TTGlyphPen(None)
-        for poly in outlines(TILES[c]):
+        pen = TTGlyphPen(None); tile = TILES[c]
+        if width > CW: tile = np.hstack([tile, tile[:, -1:] if 0xC0 <= c <= 0xDF else np.zeros_like(tile[:, -1:])])
+        for poly in outlines(tile):
             pts = [(x * u, (base - y) * u) for x, y in poly]; pen.moveTo(pts[0]); [pen.lineTo(p) for p in pts[1:]]; pen.closePath()
         glyphs[f"g{c}"] = pen.glyph(); cmap[ord(SYMBOLS.get(c) or bytes([c]).decode("cp437"))] = f"g{c}"
     cmap[160] = "g32"
     for ch, b in {"’": "'", "‘": "'", "”": '"', "“": '"', "–": "-", "—": "-", "×": "x"}.items(): cmap[ord(ch)] = cmap[ord(b)]
     fb = FontBuilder(16 * u, isTTF=True); fb.setupGlyphOrder(list(glyphs)); fb.setupCharacterMap(cmap); fb.setupGlyf(glyphs)
-    glyf = fb.font["glyf"]; fb.setupHorizontalMetrics({g: (CW * u, getattr(glyf[g], "xMin", 0) or 0) for g in glyphs})
+    glyf = fb.font["glyf"]; fb.setupHorizontalMetrics({g: (width * u, getattr(glyf[g], "xMin", 0) or 0) for g in glyphs})
     fb.setupHorizontalHeader(ascent=base * u, descent=(base - CH) * u)
     fb.setupOS2(sTypoAscender=base * u, sTypoDescender=(base - CH) * u, sTypoLineGap=0, usWinAscent=base * u, usWinDescent=(CH - base) * u)
-    fb.setupNameTable({"familyName": "VGA 8x16", "styleName": "Regular", "psName": "VGA8x16-Regular"}); fb.setupPost(isFixedPitch=1, keepGlyphNames=False)
+    fb.setupNameTable({"familyName": f"VGA {width}x16", "styleName": "Regular", "psName": f"VGA{width}x16-Regular"}); fb.setupPost(isFixedPitch=1, keepGlyphNames=False)
     fb.updateHead(created=DATE, modified=DATE); fb.font.flavor = "woff2"; fb.font.save(path)
 
 

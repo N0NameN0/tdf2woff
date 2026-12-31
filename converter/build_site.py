@@ -4,8 +4,8 @@
     git clone https://github.com/N0NameN0/MOTD-ANSI-Logo-Maker.git
     python3 build_site.py MOTD-ANSI-Logo-Maker/fonts
 
-It writes fonts/, fonts.js, vga.woff2 and TDFWOFF2.ZIP one folder up, and removes from fonts/ the WOFF2 that are not in the
-collection anymore. It never touches the pages: index.html, bbs.css, bbs.js and tdf.js are written by hand.
+It writes fonts/, fonts.js, vga.woff2, vga9.woff2 and TDFWOFF2.ZIP one folder up, and removes from fonts/ the WOFF2 that
+are not in the collection anymore. It never touches the pages: index.html, bbs.css, bbs.js and tdf.js are written by hand.
 """
 import json, os, shutil, sys, tempfile, zipfile
 sys.dont_write_bytecode = True
@@ -24,7 +24,8 @@ def main(sources):
         for old in os.listdir(folder):
             if old.endswith(".woff2") and old not in names: os.remove(os.path.join(folder, old))
         for n in names: shutil.copyfile(os.path.join(tmp, n), os.path.join(folder, n))
-        vga_font(os.path.join(SITE, "vga.woff2")); versions = sum(len(f["versions"]) for f in fonts)
+        vga_font(os.path.join(SITE, "vga.woff2")); vga_font(os.path.join(SITE, "vga9.woff2"), 9, 16)
+        versions = sum(len(f["versions"]) for f in fonts)
 
         # One font: id, bytes, name, type, rows, palette entries, versions, characters. A version: name, code, main color, [TDF file, number].
         rows = [[f["slug"], f["size"], f["name"], TYPES.index(f["type"]), f["rows"], f["slots"],
